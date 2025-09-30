@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة الفرق</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background: linear-gradient(135deg, #283048, #859398);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 5px;
+    }
+    .creator {
+      font-size: 14px;
+      margin-bottom: 20px;
+      color: #ffeb3b;
+    }
+    .teams {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .team {
+      background: rgba(0,0,0,0.4);
+      padding: 20px;
+      border-radius: 12px;
+      width: 40%;
+      margin: 10px;
+    }
+    .question-box {
+      margin: 20px auto;
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      max-width: 600px;
+    }
+    button {
+      background: #ff9800;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #fff;
+      cursor: pointer;
+      margin: 6px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    #winner {
+      font-size: 22px;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #00e676;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 لعبة الفرق</h1>
+  <div class="creator">Romeo – ID:381115</div>
+  <p>أول فريق يوصل 25 نقطة هو الفائز!</p>
+
+  <div class="teams">
+    <div class="team">
+      <h2>فريق A</h2>
+      <p id="scoreA">0</p>
+    </div>
+    <div class="team">
+      <h2>فريق B</h2>
+      <p id="scoreB">0</p>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <h3 id="question">اضغط "سؤال جديد" للبدء</h3>
+    <div id="answers"></div>
+    <button onclick="newQuestion()">🎲 سؤال جديد</button>
+    <button onclick="voteResult()">✅ انهاء التصويت</button>
+  </div>
+
+  <h2 id="winner"></h2>
+
+  <script>
+    let scoreA = 0, scoreB = 0;
+    let currentQuestion = {};
+    let votesA = {}, votesB = {};
+
+    const questions = [
+      { q: "ما هي عاصمة مصر؟", a: ["القاهرة","الإسكندرية","الجيزة"] },
+      { q: "من هو النبي الذي ابتلعه الحوت؟", a: ["يونس","موسى","عيسى"] },
+      { q: "كم عدد لاعبي فريق كرة القدم؟", a: ["11","7","9"] },
+      { q: "ما هو أسرع حيوان بري؟", a: ["الفهد","الأسد","الحصان"] },
+      { q: "من بطل فيلم تايتانيك؟", a: ["ليوناردو دي كابريو","توم كروز","براد بيت"] },
+      { q: "كم عدد أركان الإسلام؟", a: ["5","6","4"] },
+      { q: "في أي سنة وقعت غزوة بدر؟", a: ["2 هـ","1 هـ","3 هـ"] },
+      { q: "من مخترع المصباح الكهربائي؟", a: ["توماس إديسون","غراهام بيل","نيوتن"] }
+    ];
+
+    function newQuestion() {
+      const q = questions[Math.floor(Math.random() * questions.length)];
+      currentQuestion = q;
+      votesA = {}; votesB = {};
+      document.getElementById("question").textContent = q.q;
+      const answersDiv = document.getElementById("answers");
+      answersDiv.innerHTML = "";
+      q.a.forEach(ans => {
+        answersDiv.innerHTML += `
+          <button onclick="vote('A','${ans}')">فريق A: ${ans}</button>
+          <button onclick="vote('B','${ans}')">فريق B: ${ans}</button><br>`;
+      });
+    }
+
+    function vote(team, answer) {
+      if(team === 'A') {
+        votesA[answer] = (votesA[answer] || 0) + 1;
+      } else {
+        votesB[answer] = (votesB[answer] || 0) + 1;
+      }
+    }
+
+    function voteResult() {
+      let topA = getTopVote(votesA);
+      let topB = getTopVote(votesB);
+
+      if(topA) scoreA++;
+      if(topB) scoreB++;
+
+      document.getElementById("scoreA").textContent = scoreA;
+      document.getElementById("scoreB").textContent = scoreB;
+
+      checkWinner();
+    }
+
+    function getTopVote(votes) {
+      let max = 0, ans = null;
+      for(let a in votes) {
+        if(votes[a] > max) { max = votes[a]; ans = a; }
+      }
+      return ans;
+    }
+
+    function checkWinner() {
+      if(scoreA >= 25) {
+        document.getElementById("winner").textContent = "🎉 فريق A هو الفائز!";
+      } else if(scoreB >= 25) {
+        document.getElementById("winner").textContent = "🎉 فريق B هو الفائز!";
+      }
+    }
+  </script>
+</body>
+</html>
